@@ -181,6 +181,8 @@ def extract_node0_target_routes(tables_path: Path) -> tuple[str, str]:
 def build_docx(repo_root: Path) -> Path:
     summary_csv = repo_root / "results" / "tv1_baseline" / "summary_tv1_baseline.csv"
     topology_png = repo_root / "report" / "figures" / "topology_5nodes.png"
+    goodput_png = repo_root / "report" / "figures" / "tv1_goodput_failover.png"
+    routing_summary_png = repo_root / "report" / "figures" / "tv1_routing_summary.png"
     out_docx = repo_root / "report" / "TV1_Tong_Quan_Va_Mo_Hinh_Mang.docx"
 
     with summary_csv.open("r", encoding="utf-8") as f:
@@ -419,6 +421,23 @@ def build_docx(repo_root: Path) -> Path:
     )
 
     add_heading_custom(doc, "3.3. Giải thích diễn biến Goodput quanh mốc t = 10 s và kiểm chứng mm1.py", level=2)
+    for img_path, cap_text in [
+        (goodput_png, "Hình 2: Diễn biến Goodput toàn phiên (Δt = 1.0 s) và phóng đại vùng hội tụ quanh sự cố t = 10 s (Δt = 0.1 s)."),
+        (routing_summary_png, "Hình 3: Trạng thái chuyển tuyến tại nút nguồn n0 theo thời gian và đối chiếu Goodput nhỏ nhất đoạn 10–11 s."),
+    ]:
+        if img_path.is_file():
+            p_img = doc.add_paragraph()
+            p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_img.paragraph_format.space_before = Pt(4)
+            p_img.paragraph_format.space_after = Pt(2)
+            p_img.add_run().add_picture(str(img_path), width=Inches(6.35))
+
+            p_cap = doc.add_paragraph()
+            p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_cap.paragraph_format.space_after = Pt(7)
+            r_cap = p_cap.add_run(cap_text)
+            format_run(r_cap, size_pt=10.5, italic=True, color=RGBColor(0x33, 0x41, 0x55))
+
     add_bullet(
         doc,
         "Hiện tượng dịch pha độ trễ (+12 ms) khi chuyển nhánh: ",
@@ -431,8 +450,8 @@ def build_docx(repo_root: Path) -> Path:
     )
     add_bullet(
         doc,
-        "Kiểm tra mô hình hàng đợi nền mm1.py: ",
-        "Chạy thử nghiệm với --n 20000 --warmup 2000 --reps 5 cho kết quả mô phỏng sát công thức giải tích (ví dụ rho = 0.2 đạt 0.2491 ms so với lý thuyết 0.2500 ms; rho = 0.6 đạt 1.4759 ms so với 1.5000 ms), sẵn sàng bàn giao cho Thành viên 3.",
+        "Kiểm tra mô hình hàng đợi nền mm1.py & Dashboard tương tác: ",
+        "Chạy thử nghiệm với --n 20000 --warmup 2000 --reps 5 cho kết quả mô phỏng sát công thức giải tích (ví dụ rho = 0.2 đạt 0.2491 ms so với lý thuyết 0.2500 ms; rho = 0.6 đạt 1.4759 ms so với 1.5000 ms), sẵn sàng bàn giao cho Thành viên 3. Toàn bộ dữ liệu và hoạt họa chuyển hướng còn được tích hợp trong Dashboard HTML offline tại dashboard/tv1_dashboard.html.",
     )
 
     out_docx.parent.mkdir(parents=True, exist_ok=True)

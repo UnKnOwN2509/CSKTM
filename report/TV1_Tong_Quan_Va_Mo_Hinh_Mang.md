@@ -134,6 +134,15 @@ Trích xuất trực tiếp từ tệp log `Ipv4GlobalRouting` tại nút nguồ
   - Do nhánh dưới có tổng chi phí $2 < 6$, `Node: 0` trỏ thẳng tới `10.2.3.2 (if2,UG)` ở **cả hai mốc $t = 2\text{ s}$ và $t = 11\text{ s}$**, hoàn toàn miễn nhiễm trước sự cố đứt `n1–n3`.
 
 ### 3.3. Phân tích diễn biến Goodput quanh thời điểm sự cố $t = 10\text{ s}$
+
+![Diễn biến Goodput khi chuyển hướng định tuyến và ngắt liên kết lúc t = 10 s](figures/tv1_goodput_failover.png)
+
+*Hình 2: Diễn biến Goodput toàn phiên ($\Delta t = 1.0\text{ s}$) và phóng đại vùng hội tụ quanh mốc sự cố $t = 10\text{ s}$ ($\Delta t = 0.1\text{ s}$).*
+
+![Tổng hợp hành vi định tuyến và độ ổn định thông lượng TV1](figures/tv1_routing_summary.png)
+
+*Hình 3: Trạng thái chuyển tuyến tại nút nguồn `n0` theo thời gian và đối chiếu Goodput nhỏ nhất trong đoạn $t \in [10, 11]\text{ s}$.*
+
 1. **Cơ chế sụt nhẹ Goodput dù không mất gói (`lc3_fail` vs `lc3_nofail`):**
    - Trong `lc3_nofail`, cửa sổ $[10, 11]\text{ s}$ đạt `1.0000 Mbps` và cửa sổ $[21, 22]\text{ s}$ là `0.0000 Mbps` (gói cuối đến đích trước $t = 21\text{ s}$).
    - Trong `lc3_fail`, cửa sổ $[10, 11]\text{ s}$ giảm xuống `0.9840 Mbps` (`123` gói thay vì `125` gói), còn cửa sổ $[21, 22]\text{ s}$ xuất hiện `0.0160 Mbps` (`2` gói) trong khi `total_rx_bytes` vẫn là `2,499,000 bytes`.
@@ -143,5 +152,6 @@ Trích xuất trực tiếp từ tệp log `Ipv4GlobalRouting` tại nút nguồ
    - Tại thời điểm `t = 10.1 s` của `lc3_fail_fine01s`, goodput tụt xuống **`0.8800 Mbps`** (`11` gói) phản ánh trực tiếp khoảng trễ truyền dẫn $+12\text{ ms}$ khi chuyển nhánh; ngay từ `t = 10.2 s` trở đi, lưu lượng hồi phục ổn định về dải `0.9600–1.0400 Mbps`.
    - Trái lại, `uc3_lc1_fail_fine01s` giữ nguyên mức sàn `0.9600 Mbps` trong toàn bộ đoạn $t \in [10, 11]\text{ s}$, khẳng định tuyến `n0–n2–n3` không chịu tác động của sự cố `n1–n3`.
 
-### 3.4. Kiểm tra môi trường hàng đợi nền `mm1.py`
-Kết quả chạy kiểm tra `python src\queuing\mm1.py --n 20000 --warmup 2000 --reps 5` cho thấy độ trễ xếp hàng trung bình mô phỏng bám sát giá trị giải tích $W_q = \frac{\rho}{\mu - \lambda}$ (với $\mu = 1000\text{ gói/s}$): ví dụ tại $\rho = 0.2$ đạt `0.2491 ms` (lý thuyết `0.2500 ms`), tại $\rho = 0.6$ đạt `1.4759 ms` (lý thuyết `1.5000 ms`), sẵn sàng cho Thành viên 3 mở rộng sang $M/M/1/K$.
+### 3.4. Kiểm tra môi trường hàng đợi nền `mm1.py` & Trực quan hóa tương tác
+- **Kiểm tra `mm1.py`:** Kết quả chạy kiểm tra `python src\queuing\mm1.py --n 20000 --warmup 2000 --reps 5` cho thấy độ trễ xếp hàng trung bình mô phỏng bám sát giá trị giải tích $W_q = \frac{\rho}{\mu - \lambda}$ (với $\mu = 1000\text{ gói/s}$): ví dụ tại $\rho = 0.2$ đạt `0.2491 ms` (lý thuyết `0.2500 ms`), tại $\rho = 0.6$ đạt `1.4759 ms` (lý thuyết `1.5000 ms`), sẵn sàng cho Thành viên 3 mở rộng sang $M/M/1/K$.
+- **Dashboard tương tác TV1:** Toàn bộ 11 kịch bản thực nghiệm, hoạt họa chuyển hướng gói tin trên topology 5 nút, đồ thị zoom `0.1 s` và bảng định tuyến `Node: 0` đã được đóng gói thành ứng dụng web offline tại [`dashboard/tv1_dashboard.html`](../dashboard/tv1_dashboard.html) phục vụ trình chiếu bảo vệ.

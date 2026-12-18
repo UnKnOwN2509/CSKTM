@@ -26,14 +26,20 @@ BTL_CSKTM/
 ├── scripts/
 │   ├── run_tv1_baseline.py                # Tự động build & chạy 11 kịch bản cơ sở TV1
 │   ├── draw_topology.py                   # Vẽ sơ đồ topology 5 nút (300 DPI)
+│   ├── plot_tv1_charts.py                 # Vẽ 2 biểu đồ Goodput & Định tuyến TV1 (300 DPI)
+│   ├── build_tv1_dashboard.py             # Sinh Dashboard HTML tương tác offline TV1
 │   └── build_report_tv1_docx.py           # Sinh file Word báo cáo phần TV1
+├── dashboard/
+│   └── tv1_dashboard.html                 # Dashboard tương tác TV1 (mở trực tiếp trình duyệt)
 ├── results/
 │   ├── tv1_baseline/                      # Dữ liệu -tables.txt, -goodput.csv, summary TV1
 │   ├── tv2_sweep/                         # Dữ liệu khảo sát tải & hàng đợi (TV2)
 │   └── tv3_queuing/                       # Dữ liệu đối chiếu M/M/1/K (TV3)
 └── report/
     ├── figures/
-    │   └── topology_5nodes.png            # Sơ đồ topology dùng cho báo cáo
+    │   ├── topology_5nodes.png            # Sơ đồ topology dùng cho báo cáo
+    │   ├── tv1_goodput_failover.png       # Biểu đồ Goodput 1.0 s & Zoom 0.1 s (TV1)
+    │   └── tv1_routing_summary.png        # Biểu đồ tổng hợp tuyến & độ ổn định (TV1)
     ├── TV1_Tong_Quan_Va_Mo_Hinh_Mang.md   # Báo cáo phần TV1 (Markdown)
     └── TV1_Tong_Quan_Va_Mo_Hinh_Mang.docx # Báo cáo phần TV1 (Word để TV4 ghép quyển)
 ```
@@ -103,8 +109,11 @@ cmake --build cmake-cache -j
    ```powershell
    python src\queuing\mm1.py --n 20000 --warmup 2000 --reps 5
    ```
-3. **Sinh lại sơ đồ topology và file Word báo cáo TV1:**
+3. **Sinh lại sơ đồ topology, biểu đồ, Dashboard tương tác và báo cáo Word TV1:**
    ```powershell
    python scripts\draw_topology.py
+   python scripts\plot_tv1_charts.py
+   python scripts\build_tv1_dashboard.py
    python scripts\build_report_tv1_docx.py
    ```
+   Mở trực tiếp `dashboard\tv1_dashboard.html` bằng trình duyệt (Chrome/Edge) để xem hoạt họa topology 5 nút, đồ thị zoom `0.1 s` và bảng định tuyến tương tác (không cần server hay mạng).
