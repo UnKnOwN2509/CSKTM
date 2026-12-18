@@ -1,0 +1,12 @@
+scenario,upperCost,lowerCost,ecmp,fail,sampleInterval,total_rx_bytes,mean_before_10s_Mbps,min_around_10s_Mbps,mean_after_10s_Mbps,route_t2s,route_t11s
+lc1_nofail,1,1,false,false,1.0,2499000,0.9991,1.0000,1.0000,"10.2.1.2 (if1,UG) | 10.2.3.2 (if2,UG)","10.2.1.2 (if1,UG) | 10.2.3.2 (if2,UG)"
+lc1_fail,1,1,false,true,1.0,2499000,0.9991,0.9840,1.0000,"10.2.1.2 (if1,UG) | 10.2.3.2 (if2,UG)","10.2.3.2 (if2,UG)"
+lc3_nofail,1,3,false,false,1.0,2499000,0.9991,1.0000,1.0000,"10.2.1.2 (if1,UG)","10.2.1.2 (if1,UG)"
+lc3_fail,1,3,false,true,1.0,2499000,0.9991,0.9840,1.0000,"10.2.1.2 (if1,UG)","10.2.3.2 (if2,UG)"
+lc5_nofail,1,5,false,false,1.0,2499000,0.9991,1.0000,1.0000,"10.2.1.2 (if1,UG)","10.2.1.2 (if1,UG)"
+lc5_fail,1,5,false,true,1.0,2499000,0.9991,0.9840,1.0000,"10.2.1.2 (if1,UG)","10.2.3.2 (if2,UG)"
+lc1_ecmp_fail,1,1,true,true,1.0,2499000,0.9982,0.9920,1.0000,"10.2.1.2 (if1,UG) | 10.2.3.2 (if2,UG)","10.2.3.2 (if2,UG)"
+uc3_lc1_fail,3,1,false,true,1.0,2499000,0.9973,1.0000,1.0000,"10.2.3.2 (if2,UG)","10.2.3.2 (if2,UG)"
+lc3_fail_fine01s,1,3,false,true,0.1,2499000,1.0005,0.8800,0.9996,"10.2.1.2 (if1,UG)","10.2.3.2 (if2,UG)"
+lc1_ecmp_fail_fine01s,1,1,true,true,0.1,2499000,0.9995,0.9600,0.9996,"10.2.1.2 (if1,UG) | 10.2.3.2 (if2,UG)","10.2.3.2 (if2,UG)"
+uc3_lc1_fail_fine01s,3,1,false,true,0.1,2499000,0.9995,0.9600,0.9996,"10.2.3.2 (if2,UG)","10.2.3.2 (if2,UG)"
