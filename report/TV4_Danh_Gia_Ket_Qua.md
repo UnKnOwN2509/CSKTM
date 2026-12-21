@@ -1,8 +1,8 @@
 # Đánh giá Kết quả và Giải thích Nguyên nhân Kỹ thuật (TV4)
 
-> Trạng thái: **Biểu đồ 1 đã có số liệu thật** (từ `results/tv1_baseline/`). **Biểu đồ 2 và 3 còn chỗ trống `[ĐIỀN]`**
-> chờ dữ liệu TV2 (`results/tv2_sweep/sweep_load_summary.csv`) và TV3 (`results/tv3_queuing/mm1k_comparison.csv`).
-> Các nhận định ghi "giả thuyết" là dự đoán lý thuyết cần đối chiếu với số liệu thật trước khi đưa vào báo cáo cuối.
+> Trạng thái: **Biểu đồ 1 (ns-3) và Biểu đồ 1b, 2 (mô hình Python của TV2) đã có số liệu thật.** Biểu đồ 3 chỉ có phần giải tích, chờ `mm1k_comparison.csv` của TV3.
+> Nhóm **chưa chốt** dùng mô hình ns-3 (TV1) hay mô hình Python (TV2) làm kết quả chính. Hai mô hình có mạng khác nhau (ns-3: các nhánh đều 10 Mbps; Python: nhánh trên 10 Mbps, nhánh dưới 2 Mbps), nên số liệu không so sánh trực tiếp được.
+> Các nhận định ghi "giả thuyết" là dự đoán cần đối chiếu số liệu trước khi đưa vào báo cáo cuối.
 
 ## 1. Biểu đồ 1: Diễn biến goodput quanh sự cố ngắt liên kết n1–n3 (t = 10 s)
 
@@ -31,17 +31,52 @@ Số gói **phát** thực tế cũng là 2499, không phải 2500: trong `routi
 
 **Về "thời gian hội tụ".** Trong mô phỏng này, hội tụ **tức thời** do cách viết code: tại t = 10 s hàm `FailAndRecompute` đặt hai đầu link n1–n3 xuống (`SetDown`) rồi gọi ngay `RecomputeRoutingTables()` trong cùng một sự kiện (`routing_lab.cc`, dòng 17–24). Bảng định tuyến toàn mạng được tính lại ngay, không có độ trễ phát hiện lỗi như giao thức thật (hello/dead interval), và các gói đang bay trên link vẫn được giao đến nơi. Vì vậy 0 gói mất không có nghĩa mạng thật hội tụ nhanh như vậy; đây là **giới hạn của mô hình**.
 
-## 2. Biểu đồ 2: Độ nhạy tải 1–12 Mbps, UDP và TCP
+## 1b. Biểu đồ 1b: Đứt liên kết n1–n3 trong mô hình Python của TV2 (ρ = 0,65, độ trễ mặt điều khiển 50 ms)
 
-**Giả thuyết cần đối chiếu với số liệu của TV2.**
+Tải đưa vào 7,8 Mbps (0,65 × 12 Mbps tổng dung lượng hai nhánh). Số liệu lấy từ `tv2_python/outputs/timeseries_fail.csv`, trung bình các ô 0,1 s.
 
-- *Điểm bão hòa:* mọi liên kết đều 10 Mbps. Mỗi gói 1000 byte tải trọng cộng thêm tiêu đề UDP, IP và PPP (khoảng 30 byte) nên tốc độ tải trọng tối đa khoảng 10 × 1000/1030 ≈ **9,71 Mbps**.
-  Goodput dự kiến phẳng ở khoảng 9,7 Mbps khi tốc độ nguồn vượt ngưỡng này, không phải đúng 10 Mbps.
-- *UDP:* không có điều khiển nghẽn, nên phần vượt dung lượng bị rớt ở hàng đợi, tỷ lệ mất gói ≈ 1 − 9,71/tốc độ nguồn. Dự kiến khoảng 19% ở 12 Mbps.
-- *TCP:* tự giảm cửa sổ nghẽn khi mất gói, nên mất gói thấp hơn nhiều so với UDP, nhưng độ trễ tăng do hàng đợi đầy.
-- *Độ trễ phụ thuộc kích thước hàng đợi:* một gói 1030 byte truyền mất 0,824 ms trên link 10 Mbps, nên hàng đợi đầy 20 gói thêm khoảng 16 ms và 50 gói thêm khoảng 41 ms.
+| Thuật toán | Thông lượng trước (5–10 s) | Thông lượng sau (12–22 s) | Mất gói trước | Mất gói sau | Trễ trước | Trễ sau |
+|---|---|---|---|---|---|---|
+| Dijkstra | 7,77 Mbps | 1,97 Mbps | 0,3% | 74,6% | 13,1 ms | 140,5 ms |
+| ECMP | 5,72 Mbps | 1,94 Mbps | 26,5% | 75,0% | 53,4 ms | 139,7 ms |
+| WCMP | 7,80 Mbps | 1,94 Mbps | 0,1% | 75,0% | 16,1 ms | 136,8 ms |
+| Queue-aware | 7,82 Mbps | 1,92 Mbps | 0,0% | 75,1% | 15,9 ms | 140,5 ms |
 
-**Kết quả thật:** `[ĐIỀN sau khi có sweep_load_summary.csv: so sánh điểm bão hòa thật với 9,71 Mbps; mất gói UDP thật so với 1 − 9,71/r; TCP khác UDP ở chỗ nào; độ trễ theo hàng đợi 20 và 50 gói]`
+**Nhận xét.**
+
+1. **Dung lượng mới là yếu tố quyết định, không phải tốc độ hội tụ.** Sau khi n1–n3 đứt chỉ còn nhánh dưới 2 Mbps (giảm từ 12 Mbps còn 2 Mbps, mất khoảng 83% dung lượng). Cả 4 thuật toán đều rơi về cùng một trạng thái: thông lượng khoảng 1,9–2,0 Mbps (bằng dung lượng nhánh dưới), mất gói khoảng 75% (gần với 1 − 2/7,8 ≈ 74%), trễ khoảng 137–141 ms do hàng đợi nhánh dưới (20 gói) luôn đầy.
+2. **Khoảnh khắc đầu khác nhau.** Ở ô 0,1 s ngay sau sự cố, Dijkstra chỉ nhận 0,48 Mbps, còn ECMP, WCMP, queue-aware nhận khoảng 1,9–2,3 Mbps. Lý do: nhiều đường thì một phần lưu lượng đã đi sẵn trên nhánh dưới nên không bị gián đoạn, còn Dijkstra phải chờ mặt điều khiển tính lại (50 ms) và gói gửi vào link chết bị rớt. Từ ô kế tiếp (khoảng 0,1–0,2 s sau sự cố) mọi thuật toán đã ổn định.
+3. **Đa đường giúp chịu lỗi ở khoảnh khắc đầu, nhưng không bù được thiếu dung lượng dự phòng.** Bài học thiết kế: nhánh dự phòng phải có dung lượng đủ lớn so với tải, nếu không thì đứt link vẫn gây quá tải dù hội tụ nhanh.
+4. Trước sự cố, ECMP chia đều 50/50 lên hai nhánh có dung lượng chênh nhau 5 lần nên đã mất 26,5% gói và đạt thông lượng thấp nhất (5,72 Mbps).
+
+## 2. Biểu đồ 2: Độ nhạy tải của 4 cách chọn đường (mô hình Python của TV2, 10 seed)
+
+Dữ liệu: `results/tv4_batch/batch_summary.csv` do `scripts/batch_runner_tv4.py` tạo (440 lần chạy: 4 thuật toán × 11 mức ρ × 10 seed). Thanh sai số là khoảng tin cậy 95%.
+
+| Thuật toán | ρ | Tải vào (Mbps) | Thông lượng (Mbps) | Mất gói | Trễ (ms) | Gói đảo thứ tự |
+|---|---|---|---|---|---|---|
+| Dijkstra | 0,6 | 7,2 | 7,17 | 0,1% | 12,0 | 0% |
+| Dijkstra | 1,0 | 12,0 | 9,50 | 20,3% | 26,9 | 0% |
+| ECMP | 0,6 | 7,2 | 5,49 | 23,6% | 52,4 | 35,1% |
+| ECMP | 1,0 | 12,0 | 7,86 | 34,1% | 41,5 | 24,3% |
+| WCMP | 0,6 | 7,2 | 7,18 | 0,0% | 15,0 | 16,8% |
+| WCMP | 1,0 | 12,0 | 11,12 | 6,8% | 33,8 | 16,9% |
+| Queue-aware | 0,6 | 7,2 | 7,18 | 0,0% | 15,1 | 17,9% |
+| Queue-aware | 1,0 | 12,0 | 11,18 | 6,3% | 34,7 | 17,0% |
+
+**Nhận xét.**
+
+1. **Dijkstra** (một đường) bão hòa ở khoảng 9,5 Mbps, tức dung lượng nhánh trên 10 Mbps. Nó không bao giờ dùng nhánh 2 Mbps nên bỏ phí 2 Mbps, và bắt đầu mất gói khi tải vượt khoảng 9 Mbps. Đổi lại, không có gói nào bị đảo thứ tự.
+2. **ECMP** chia đều 50/50 bất chấp nhánh dưới chỉ có 2 Mbps. Nhánh dưới quá tải khi tải tổng vượt khoảng 4 Mbps (mất 9,9% gói ngay ở 4,8 Mbps), nên ECMP có thông lượng **thấp nhất** từ ρ = 0,4 và thấp hơn cả Dijkstra. ECMP chỉ hợp lý khi các nhánh có dung lượng bằng nhau. Tỷ lệ gói đảo thứ tự cao (21–45%) vì hai nhánh có trễ truyền khác nhau (2,5 + 2,5 ms so với 8,5 + 8,5 ms).
+3. **WCMP và queue-aware** chia tải theo dung lượng (khoảng 10:2), bám sát đường lý tưởng đến ρ ≈ 0,8 và bão hòa ở khoảng 11,1–11,4 Mbps, sát tổng dung lượng 12 Mbps. Ở ρ = 1,2 chúng mất khoảng 20% gói (so với mức tối thiểu lý thuyết 1 − 12/14,4 ≈ 16,7%). Chênh lệch giữa WCMP và queue-aware nhỏ ở các mức tải đã chạy; cần kiểm tra khoảng tin cậy trước khi kết luận thuật toán nào tốt hơn.
+4. **Giá của đa đường:** WCMP và queue-aware có khoảng 17% gói đảo thứ tự (Dijkstra là 0%), và trễ cao hơn Dijkstra ở tải thấp (15 ms so với 12 ms ở ρ = 0,6) do một phần gói đi nhánh dưới chậm hơn. Với TCP, đảo thứ tự có thể kích hoạt ACK trùng lặp và làm giảm cửa sổ nghẽn không đáng có (xem cột `dup3_risk_rate` trong dữ liệu).
+5. *(Giả thuyết)* Trễ của ECMP giảm khi tải tăng vì trễ chỉ tính trên gói được giao, và gói rớt nhiều làm lệch mẫu này. Cần kiểm chứng.
+
+### 2b. Nếu nhóm dùng mô hình ns-3 (giả thuyết, chờ dữ liệu `sweep_load_summary.csv`)
+
+- *Điểm bão hòa:* mọi liên kết 10 Mbps. Mỗi gói 1000 byte tải trọng cộng thêm tiêu đề UDP, IP và PPP (khoảng 30 byte) nên tốc độ tải trọng tối đa khoảng 10 × 1000/1030 ≈ **9,71 Mbps**.
+- *UDP:* không có điều khiển nghẽn, nên phần vượt dung lượng bị rớt, tỷ lệ mất gói ≈ 1 − 9,71/tốc độ nguồn (khoảng 19% ở 12 Mbps). *TCP:* tự giảm cửa sổ nghẽn nên mất gói thấp hơn nhưng trễ tăng.
+- *Trễ theo hàng đợi:* một gói 1030 byte truyền mất 0,824 ms trên link 10 Mbps, nên hàng đợi đầy 20 gói thêm khoảng 16 ms và 50 gói thêm khoảng 41 ms.
 
 ## 3. Biểu đồ 3: M/M/1/K, Wq và P_B theo ρ
 
@@ -67,5 +102,7 @@ Tại ρ = 1 có công thức rút gọn P_B = 1/(K+1) và Wq = (K−1)/(2μ):
 ## 4. Hạn chế của đề tài (nên nêu trong báo cáo)
 
 1. Hội tụ tức thời do cập nhật bảng định tuyến tức thời, không mô phỏng thời gian phát hiện lỗi.
-2. Kịch bản đứt link dùng nguồn 1 Mbps, quá nhẹ so với dung lượng 10 Mbps, nên chưa thấy tác động của đứt link lên hàng đợi hay mất gói. Có thể đề xuất chạy thêm đứt link ở tải cao (ví dụ 8–9 Mbps).
-3. Mỗi cấu hình chỉ chạy một lần nên chưa có khoảng tin cậy. Nếu TV2 dùng `--run`, cần chạy nhiều seed.
+2. Kịch bản đứt link của mô hình ns-3 dùng nguồn 1 Mbps, quá nhẹ so với dung lượng 10 Mbps, nên chưa thấy tác động của đứt link lên hàng đợi hay mất gói. Có thể đề xuất chạy thêm đứt link ở tải cao (ví dụ 8–9 Mbps).
+3. Mô hình ns-3 mỗi cấu hình chỉ chạy một lần nên chưa có khoảng tin cậy. Mô hình Python đã chạy 10 seed nhờ `batch_runner_tv4.py`.
+4. Hai mô hình có mạng khác nhau (xem đầu tài liệu), nên cần nhóm thống nhất mô hình chính trước khi viết báo cáo cuối.
+5. Mô hình Python là chương trình tự viết, chưa được kiểm chứng độc lập ngoài phép đối chiếu M/M/1/K ở 4 mức ρ (sai lệch trễ dưới 4%, file `sanity_check_mm1k.csv`).
