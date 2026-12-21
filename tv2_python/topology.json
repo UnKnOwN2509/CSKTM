@@ -1,0 +1,19 @@
+{
+  "name": "HUST_CSKTM_Asymmetric_5Nodes",
+  "source": "n0",
+  "ingress": "n0",
+  "egress": "n3",
+  "dest": "n4",
+  "packet_size_bits": 8000,
+  "fail_edge": ["n1", "n3"],
+  "t_fail_s": 10.0,
+  "sim_time_fail_s": 22.0,
+  "nodes": ["n0", "n1", "n2", "n3", "n4"],
+  "edges": [
+    {"u": "n0", "v": "n1", "cap_mbps": 10.0, "prop_ms": 2.5, "k": 20},
+    {"u": "n1", "v": "n3", "cap_mbps": 10.0, "prop_ms": 2.5, "k": 20},
+    {"u": "n0", "v": "n2", "cap_mbps": 2.0,  "prop_ms": 8.5, "k": 20},
+    {"u": "n2", "v": "n3", "cap_mbps": 2.0,  "prop_ms": 8.5, "k": 20},
+    {"u": "n3", "v": "n4", "cap_mbps": 40.0, "prop_ms": 1.0, "k": 100}
+  ]
+}
