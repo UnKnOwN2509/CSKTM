@@ -17,8 +17,8 @@ Dao động này là hiệu ứng lượng tử hóa của việc đếm gói, k
 | `lc1_ecmp_fail` (ECMP) | Không có ô bất thường sau t = 10 s. Có 7 ô 11 gói rải rác (2,6; 2,8; 4,2; 4,7; 5,7; 7,6; 9,0 s) và **tất cả nằm trước sự cố** | 2 nhánh (if1, if2) → chỉ còn nhánh dưới |
 | `uc3_lc1_fail` (upper=3, lower=1) | Không có ô bất thường nào, vì đã đi nhánh dưới từ đầu, link n1–n3 đứt không ảnh hưởng đường đi | nhánh dưới (if2) → nhánh dưới (if2) |
 
-Tổng số gói nhận được trong CSV là **2499 ở cả 11 kịch bản**, kể cả các kịch bản không ngắt link (`*_nofail`). Nguồn phát 20 s × 125 gói/s = 2500 gói.
-Chênh 1 gói giống hệt nhau ở mọi kịch bản nên **không do sự cố gây ra**. (Có thể do cách lấy mẫu ở cuối phiên; cần TV1 xác nhận.)
+Tổng số gói nhận được trong CSV là **2499 ở cả 11 kịch bản**, kể cả các kịch bản không ngắt link (`*_nofail`). Nguồn phát 20 s × 125 gói/s = 2500 gói theo lý thuyết.
+Số gói **phát** thực tế cũng là 2499, không phải 2500: trong `routing_lab.cc`, `OnOffHelper` phát gói đầu tiên sau một khoảng 8 ms kể từ lúc bắt đầu (t = 1,008 s; khớp với ô đo đầu tiên 1,0–1,1 s chỉ có 11 gói) và dừng ở t = 21 s, nên có 2499 gói từ 1,008 s đến 20,992 s. Vậy **nhận 2499 trên 2499 gói phát: không mất gói nào ở cả 11 kịch bản**, kể cả khi đứt link.
 
 **Giải thích nguyên nhân.**
 
@@ -29,9 +29,7 @@ Chênh 1 gói giống hệt nhau ở mọi kịch bản nên **không do sự c�
 3. *`uc3_lc1_fail` không đổi:* đặt `upperCost=3` làm nhánh dưới (tổng cost 2) rẻ hơn nhánh trên (tổng cost 6), nên lưu lượng đã đi nhánh dưới từ đầu và sự cố ở nhánh trên không tác động.
    Đây là cách **chủ động chọn đường dự phòng để tránh gián đoạn**, đổi lại là dùng đường trễ cao (≈ 17 ms một chiều) ngay cả khi mạng bình thường.
 
-**Về "thời gian hội tụ".** Trong mô phỏng này, hội tụ **gần như tức thời** (dưới một ô 0,1 s). Có thể là do `routing_lab.cc` cập nhật bảng định tuyến ngay lúc ngắt link
-(`RecomputeRoutingTables()` theo spec), nên không có độ trễ phát hiện lỗi như giao thức thật (hello/dead interval). Kết quả này thể hiện **giới hạn của mô hình**,
-không nên kết luận rằng mạng thật hội tụ nhanh như vậy. *Cần TV1 xác nhận trong code.*
+**Về "thời gian hội tụ".** Trong mô phỏng này, hội tụ **tức thời** do cách viết code: tại t = 10 s hàm `FailAndRecompute` đặt hai đầu link n1–n3 xuống (`SetDown`) rồi gọi ngay `RecomputeRoutingTables()` trong cùng một sự kiện (`routing_lab.cc`, dòng 17–24). Bảng định tuyến toàn mạng được tính lại ngay, không có độ trễ phát hiện lỗi như giao thức thật (hello/dead interval), và các gói đang bay trên link vẫn được giao đến nơi. Vì vậy 0 gói mất không có nghĩa mạng thật hội tụ nhanh như vậy; đây là **giới hạn của mô hình**.
 
 ## 2. Biểu đồ 2: Độ nhạy tải 1–12 Mbps, UDP và TCP
 
