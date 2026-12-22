@@ -4,6 +4,17 @@
 
 ---
 
+## Chạy mô phỏng TV3
+
+Chạy từ thư mục gốc bằng Python 3.10 trở lên. Mô phỏng chỉ dùng thư viện chuẩn.
+
+```powershell
+python src/queuing/mm1_k.py
+python -m unittest discover -s tests -v
+```
+
+Xem [tham số mô phỏng](src/queuing/README.md) và [kết quả kiểm chứng](report/TV3_Kiem_chung.md).
+
 ## 1. Cấu trúc kho mã nguồn chung (`BTL_CSKTM`)
 
 ```text
